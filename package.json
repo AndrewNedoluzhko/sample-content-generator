@@ -1,0 +1,40 @@
+{
+  "name": "notion-sample-content-generator",
+  "version": "1.0.0",
+  "description": "Generate realistic sample records for Notion databases using AI",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "server": "npm run build && node server.js",
+    "server:dev": "npm run build && nodemon server.js"
+  },
+  "keywords": [
+    "notion",
+    "ai",
+    "generator",
+    "sample-data"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.17.1",
+    "@notionhq/client": "^2.2.15",
+    "axios": "^1.6.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.5",
+    "@types/prompts": "^2.4.9",
+    "nodemon": "^3.0.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

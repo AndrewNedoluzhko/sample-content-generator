@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion Sample Content Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Notion Sample Content Generator</h1>
+            <p class="subtitle">Generate realistic sample data for your Notion databases using AI</p>
+        </header>
+
+        <main>
+            <form id="generatorForm">
+                <!-- Workspace Context Setup -->
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="setupContext" name="setupContext">
+                        <span>Set up workspace context for better data generation</span>
+                    </label>
+                </div>
+
+                <div id="contextOptions" style="display: none;">
+                    <div class="form-group">
+                        <label for="workspaceName">
+                            <span class="label-text">Workspace Name/Purpose</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="workspaceName" 
+                            name="workspaceName" 
+                            placeholder="e.g., Project Management, Marketing CRM"
+                        >
+                        <small class="help-text">Describe your workspace purpose for better AI context</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contextDatabases">
+                            <span class="label-text">Context Database IDs/URLs</span>
+                        </label>
+                        <textarea 
+                            id="contextDatabases" 
+                            name="contextDatabases" 
+                            rows="3"
+                            placeholder="Enter database URLs or IDs (one per line or comma-separated)"
+                        ></textarea>
+                        <small class="help-text">Databases to analyze for understanding your workspace structure</small>
+                    </div>
+                </div>
+
+                <!-- Target Database -->
+                <div class="form-group">
+                    <label for="databaseId">
+                        <span class="label-text">Target Database ID or URL</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="databaseId" 
+                        name="databaseId" 
+                        placeholder="Database ID or URL where records will be generated"
+                        required
+                    >
+                    <small class="help-text">The database where sample records will be created</small>
+                </div>
+
+                <!-- Parent Record (Optional) -->
+                <div class="form-group">
+                    <label for="parentRecordId">
+                        <span class="label-text">Parent Record ID or URL (Optional)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="parentRecordId" 
+                        name="parentRecordId" 
+                        placeholder="Optional - to relate generated records to a parent"
+                    >
+                    <small class="help-text">Generated records will be related to this parent record if provided</small>
+                </div>
+
+                <!-- Custom Constraints -->
+                <div class="form-group">
+                    <label for="customConstraints">
+                        <span class="label-text">Custom Constraints (Optional)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="customConstraints" 
+                        name="customConstraints" 
+                        placeholder='e.g., "Status: In Progress", "Priority: High"'
+                    >
+                    <small class="help-text">Specific requirements for generated records (e.g., status values, tags)</small>
+                </div>
+
+                <!-- Record Count -->
+                <div class="form-group">
+                    <label for="recordCount">
+                        <span class="label-text">Number of Records to Generate</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="number" 
+                        id="recordCount" 
+                        name="recordCount" 
+                        min="1" 
+                        max="100" 
+                        value="5"
+                        required
+                    >
+                    <small class="help-text">Between 1 and 100 records</small>
+                </div>
+
+                <!-- API Keys -->
+                <div class="form-group">
+                    <label for="notionApiKey">
+                        <span class="label-text">Notion API Key</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="password" 
+                        id="notionApiKey" 
+                        name="notionApiKey" 
+                        placeholder="secret_..."
+                        required
+                    >
+                    <small class="help-text">Get your API key from <a href="https://www.notion.so/my-integrations" target="_blank">notion.so/my-integrations</a></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="geminiApiKey">
+                        <span class="label-text">Google Gemini API Key</span>
+                        <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="password" 
+                        id="geminiApiKey" 
+                        name="geminiApiKey" 
+                        placeholder="AI..."
+                        required
+                    >
+                    <small class="help-text">Get your free API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></small>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        <span class="spinner" style="display: none;"></span>
+                        <span>Generate Sample Records</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Progress Section -->
+            <div id="progressSection" style="display: none;">
+                <div class="progress-box">
+                    <h3>Progress</h3>
+                    <div class="progress-item">
+                        <span>Connecting to Notion API...</span>
+                        <span id="status-connecting" class="progress-status status-pending">○</span>
+                    </div>
+                    <div class="progress-item">
+                        <span>Fetching database structure...</span>
+                        <span id="status-fetchingDatabase" class="progress-status status-pending">○</span>
+                    </div>
+                    <div class="progress-item" id="contextProgress" style="display: none;">
+                        <span>Building workspace context...</span>
+                        <span id="status-buildingContext" class="progress-status status-pending">○</span>
+                    </div>
+                    <div class="progress-item">
+                        <span>Generating sample data with AI...</span>
+                        <span id="status-generating" class="progress-status status-pending">○</span>
+                    </div>
+                    <div class="progress-item">
+                        <span>Inserting records into Notion...</span>
+                        <span id="status-inserting" class="progress-status status-pending">○</span>
+                    </div>
+                    <div id="progressDetails" class="progress-details"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" style="display: none;">
+                <div class="results-box success">
+                    <h3>✅ Success!</h3>
+                    <p id="resultMessage"></p>
+                    <div class="summary" id="summaryBox"></div>
+                    <div class="action-buttons">
+                        <button type="button" class="btn-secondary" onclick="window.open('https://notion.so', '_blank')">
+                            View in Notion
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="resetForm()">
+                            Generate More Records
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Section -->
+            <div id="errorSection" style="display: none;">
+                <div class="results-box error">
+                    <h3>❌ Error</h3>
+                    <p id="errorMessage"></p>
+                    <button type="button" class="btn-secondary" onclick="resetForm()">Try Again</button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Google Gemini AI (Free tier) | Version 1.0.0</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
